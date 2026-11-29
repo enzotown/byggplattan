@@ -251,9 +251,9 @@ function layout() {
   L.home = { id: 'hem', x: W - pad - hr, y: L.topH / 2, r: hr };
   L.starBox = { x: W - pad - hr * 2 - 14, y: L.topH / 2 };
 
-  // kotten i toppen
+  // kotten i toppen – hall 80×80-hornet uppe till vanster fritt at Skolappars Kotten
   const ks = clamp(L.topH * 0.80, 34, 84);
-  L.kotten = { x: pad + ks * 0.5, y: L.topH - 4, s: ks };
+  L.kotten = { x: Math.max(pad + ks * 0.5, 84 + ks * 0.5), y: L.topH - 4, s: ks };
 
   // knappar
   const cr = clamp(Math.min(W, H) * 0.085, 38, 64);
