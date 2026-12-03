@@ -416,7 +416,10 @@ function drawHeader() {
   KOTTEN.drawAtFeet(ctx, L.kotten.x, L.kotten.y, L.kotten.s, { wave: Math.sin(G.t * 2.2) > 0.55 ? 0.55 : 0.1 });
   const tx = L.kotten.x + L.kotten.s * 0.5 + 10;
   const titleSize = clamp(Math.min(L.topH * 0.28, (L.starBox.x - 3 * clamp(L.topH * 0.13, 9, 15) * 2.5 - 20 - tx) / 5.4), 13, 27);
-  text('Byggplattan', tx, L.topH * 0.48, titleSize, COL.ink, 'left');
+  /* namnet får inte gå in under stjärnorna – får det inte plats (smal telefon) står det bara på startskärmen */
+  const sr0 = clamp(L.topH * 0.13, 9, 15);
+  ctx.font = 'bold ' + Math.round(titleSize) + 'px "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+  if (tx + ctx.measureText('Byggplattan').width < L.starBox.x - 3 * sr0 * 2.5 - sr0 - 8) text('Byggplattan', tx, L.topH * 0.48, titleSize, COL.ink, 'left');
   // stjärnor för omgången
   const sr = clamp(L.topH * 0.13, 9, 15);
   const gap = sr * 2.5;
@@ -863,7 +866,7 @@ function pickMat(m) {
 }
 
 function doHit(h) {
-  if (h.id === 'hem') { G.screen = 'intro'; G.build = null; G.sparks = []; G.confetti = []; return; }
+  if (h.id === 'hem') { if (window.__rostStopp) window.__rostStopp(); G.screen = 'intro'; G.build = null; G.sparks = []; G.confetti = []; return; }
   if (h.id === 'play' || h.id === 'igen') { startGame(); return; }
   if (h.id === 'fri') { startFree(); return; }
   if (h.id === 'tom') { clearGrid(); return; }
