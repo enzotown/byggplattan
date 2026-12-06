@@ -117,6 +117,15 @@ const G = {
   wave: 0, idle: 0, hintT: 0
 };
 
+/* Skolappar's snippet (index.html): each blueprint is a round and a level, for a teacher's class mode */
+const report = (name, value) => window.skolappar?.event(name, value);
+const felRutor = new Set();   // cells of this blueprint that got a wrong block first
+function nyRitning() {
+  felRutor.clear();
+  report('round_start');
+  report('level', G.ri + 1);
+}
+
 function newBlocks() {
   G.blocks = [];
   for (let r = 0; r < 8; r++) G.blocks.push([null, null, null, null, null, null, null, null]);
@@ -770,6 +779,7 @@ function update(dt) {
         G.ri++;
         newBlocks();
         G.stars = Math.max(G.stars, G.ri);
+        nyRitning();
         nextHint();
       }
     }
@@ -788,6 +798,7 @@ function nextHint() {
 function startGame() {
   G.screen = 'spela'; G.mode = 'spela'; G.ri = 0; G.stars = 0;
   newBlocks(); G.build = null; G.sparks = []; G.confetti = [];
+  nyRitning();
   nextHint();
   say('Fyll den streckade ritningen!', 3);
 }
@@ -830,6 +841,7 @@ function paintAt(px, py, isDrag) {
   if (G.sel !== want) {
     G.flash = { r: cell.r, c: cell.c, t: 0.5, bad: true };
     sfx.nope();
+    if (!felRutor.has(key)) { felRutor.add(key); report('hint'); }
     say('Här ska det vara ' + MATS[want].namn + '.', 1.8);
     return;
   }
@@ -845,6 +857,8 @@ function checkComplete() {
     const want = rec.map[r][c];
     if (want && G.blocks[r][c] !== want) return;
   }
+  const rutor = rec.req.tra + rec.req.sten + rec.req.lov;
+  report('round_done', Math.round(100 * (rutor - felRutor.size) / rutor));
   G.build = { t: 0, ri: G.ri };
   G.stars = G.ri + 1;
   G.total++;
